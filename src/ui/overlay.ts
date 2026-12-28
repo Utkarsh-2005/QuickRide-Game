@@ -1,0 +1,382 @@
+import type { DialogueLine, MissionDef, PhoneCallBeat } from '../types';
+
+const rootEl = (): HTMLElement => {
+  const el = document.getElementById('ui-overlay');
+  if (!el) throw new Error('#ui-overlay missing');
+  return el;
+};
+
+let currentHudMode: '' | 'darkstore' | 'road' | 'apartment' = '';
+let activeCallKey = '';
+
+function ensureToastLayer(): HTMLElement {
+  const root = rootEl();
+  let layer = document.getElementById('toast-layer');
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.id = 'toast-layer';
+    layer.className = 'toast-layer';
+    root.appendChild(layer);
+  }
+  return layer;
+}
+
+export function clearOverlay(): void {
+  currentHudMode = '';
+  activeCallKey = '';
+  rootEl().innerHTML = '';
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function makePortraitEl(
+  portraitKey: string | undefined,
+  initials: string,
+  extraClass = '',
+): string {
+  if (portraitKey) {
+    return `<img class="phone-portrait ${extraClass}" src="assets/portraits/${portraitKey}.png" alt="${escapeHtml(initials)}" />`;
+  }
+  return `<div class="phone-portrait avatar-badge ${extraClass}">${escapeHtml(initials)}</div>`;
+}
+
+export function showTitleOverlay(
+  deliveriesDone: number,
+  totalTips: number,
+  onStart: () => void,
+): void {
+  currentHudMode = '';
+  activeCallKey = '';
+  const el = rootEl();
+  el.innerHTML = `
+    <div class="title-card">
+      <div>
+        <span class="brand-pill">JALDIDROP · GOLDEN HOUR SHIFT</span>
+        <h1 class="game-logo">QUICK<br/>RIDE</h1>
+        <p class="game-subtitle">
+          Sip chai. Grab the order. Beat golden-hour traffic. Keep the whole neighborhood fed.
+        </p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:12px; align-items:flex-start;">
+        <button id="btn-play" class="pixel-btn">START SHIFT ▸</button>
+        <div class="controls-hint">
+          WASD / Arrows: Move &amp; Steer · Space / H: Honk · Enter: Advance
+          ${deliveriesDone > 0 ? ` · ${deliveriesDone} delivered · ₹${totalTips} tips` : ''}
+        </div>
+      </div>
+    </div>
+  `;
+  const btn = document.getElementById('btn-play');
+  btn?.addEventListener('click', onStart);
+}
+
+export function showCutsceneBubble(
+  locationLabel: string,
+  line: DialogueLine,
+  stepLabel: string,
+  onNext: () => void,
+): void {
+  currentHudMode = '';
+  activeCallKey = '';
+  const el = rootEl();
+  const tailClass = line.tail === 'right' ? 'tail-right' : '';
+  el.innerHTML = `
+    <div class="comic-layer" id="comic-click">
+      <div class="scene-tag">${escapeHtml(locationLabel)}</div>
+      <div
+        class="comic-bubble ${tailClass}"
+        style="left:${line.x}%; top:${line.y}%;"
+      >
+        <span class="comic-speaker">${escapeHtml(line.speaker)}</span>
+        ${escapeHtml(line.text)}
+      </div>
+      <div class="comic-next-hint">${escapeHtml(stepLabel)}</div>
+    </div>
+  `;
+  document.getElementById('comic-click')?.addEventListener('click', onNext);
+}
+
+export function showIncomingOrderAlert(
+  locationLabel: string,
+  mission: MissionDef,
+  onAccept: () => void,
+): void {
+  currentHudMode = '';
+  activeCallKey = '';
+  const el = rootEl();
+  const itemsText = mission.orderItems.map((i) => i.shortLabel).join(' · ');
+  el.innerHTML = `
+    <div class="scene-tag">${escapeHtml(locationLabel)}</div>
+    <div class="order-alert">
+      <div class="order-alert-header">
+        <span>📱 NEW ORDER</span>
+        <span>${escapeHtml(mission.code)}</span>
+      </div>
+      <div class="order-alert-title">${escapeHtml(mission.title)}</div>
+      <div class="order-alert-items">
+        ${escapeHtml(mission.customerName)} (${escapeHtml(mission.customerFlat)})<br/>
+        Items: ${escapeHtml(itemsText)}<br/>
+        Target: ${mission.timeLimitSec}s · Tip ₹${mission.baseTip}+
+      </div>
+      <button id="btn-accept" class="pixel-btn urgent" style="width:100%; margin-top:4px;">
+        PICK UP ORDER ▸
+      </button>
+    </div>
+  `;
+  document.getElementById('btn-accept')?.addEventListener('click', onAccept);
+}
+
+/**
+ * Persistent Dark Store HUD — builds DOM once per scene entry, then patches
+ * text/classes in place so CSS animations & toasts never restart or flicker.
+ */
+export function showDarkStoreHUD(
+  mission: MissionDef,
+  timeRemaining: number,
+  collectedIds: string[],
+  bagPacked: boolean,
+  hintText: string,
+): void {
+  const el = rootEl();
+  if (currentHudMode !== 'darkstore') {
+    currentHudMode = 'darkstore';
+    activeCallKey = '';
+    el.innerHTML = `
+      <div class="hud-bar">
+        <div class="hud-chip">
+          <span class="hud-label" id="ds-title"></span>
+          <div class="hud-checklist" id="ds-checklist"></div>
+          <div id="ds-pack-prompt" style="color:#ffe37a; font-size:15px; display:none;">▸ Pack at Counter!</div>
+        </div>
+        <div class="hud-chip" style="text-align:right; align-items:flex-end;">
+          <span class="hud-label">TIME LEFT</span>
+          <span class="hud-value" id="ds-timer"></span>
+        </div>
+      </div>
+      <div class="hud-banner" id="ds-hint"></div>
+      <div id="toast-layer" class="toast-layer"></div>
+    `;
+  }
+
+  const titleEl = document.getElementById('ds-title');
+  if (titleEl) titleEl.textContent = `DARK STORE · ${mission.code}`;
+
+  const checklistEl = document.getElementById('ds-checklist');
+  if (checklistEl) {
+    checklistEl.innerHTML = mission.orderItems
+      .map((item) => {
+        const done = collectedIds.includes(item.id);
+        return `<div class="hud-item ${done ? 'done' : ''}">${done ? '✓' : '□'} ${escapeHtml(item.shortLabel)}</div>`;
+      })
+      .join('');
+  }
+
+  const packEl = document.getElementById('ds-pack-prompt');
+  if (packEl) {
+    packEl.style.display =
+      collectedIds.length === mission.orderItems.length && !bagPacked ? 'block' : 'none';
+  }
+
+  const timerEl = document.getElementById('ds-timer');
+  if (timerEl) {
+    timerEl.textContent = `${Math.max(0, Math.ceil(timeRemaining))}s`;
+    timerEl.classList.toggle('urgent', timeRemaining < 20);
+  }
+
+  const hintEl = document.getElementById('ds-hint');
+  if (hintEl) hintEl.textContent = hintText;
+}
+
+/**
+ * Persistent Road HUD — builds DOM once per ride, updates numbers in place,
+ * and mounts/unmounts `.phone-popup` ONLY when the call state changes so the
+ * slide-in animation plays once cleanly instead of restarting every 80ms!
+ */
+export function showRoadHUD(
+  mission: MissionDef,
+  timeRemaining: number,
+  progress: number,
+  speedKmh: number,
+  nearMisses: number,
+  activeCall: PhoneCallBeat | null,
+): void {
+  const el = rootEl();
+  if (currentHudMode !== 'road') {
+    currentHudMode = 'road';
+    activeCallKey = '';
+    el.innerHTML = `
+      <div class="hud-bar">
+        <div class="hud-chip">
+          <span class="hud-label">SPEED · HONK [SPACE]</span>
+          <span class="hud-value"><span id="rd-speed">0</span> <span style="font-size:0.6em;">KM/H</span></span>
+        </div>
+        <div class="hud-chip" style="text-align:right; align-items:flex-end;">
+          <span class="hud-label" id="rd-dodges">TIME LEFT · 0 DODGES</span>
+          <span class="hud-value" id="rd-timer">0s</span>
+        </div>
+      </div>
+      <div class="distance-wrap">
+        <span class="hud-label" id="rd-dist-label"></span>
+        <div class="distance-track">
+          <div class="distance-fill" id="rd-dist-fill" style="width:0%;"></div>
+        </div>
+      </div>
+      <div class="phone-slot" id="rd-call-slot"></div>
+      <div class="hud-banner">← → WEAVE · ↑ BOOST · ↓ BRAKE · SPACE HONK</div>
+      <div id="toast-layer" class="toast-layer"></div>
+    `;
+  }
+
+  const pct = Math.min(100, Math.max(0, Math.round(progress * 100)));
+  const distLeft = Math.max(0, Math.round(mission.roadDistanceM * (1 - progress)));
+
+  const speedEl = document.getElementById('rd-speed');
+  if (speedEl) speedEl.textContent = String(Math.round(speedKmh));
+
+  const dodgesEl = document.getElementById('rd-dodges');
+  if (dodgesEl) dodgesEl.textContent = `TIME LEFT · ${nearMisses} DODGES`;
+
+  const timerEl = document.getElementById('rd-timer');
+  if (timerEl) {
+    timerEl.textContent = `${Math.max(0, Math.ceil(timeRemaining))}s`;
+    timerEl.classList.toggle('urgent', timeRemaining < 20);
+  }
+
+  const distLabelEl = document.getElementById('rd-dist-label');
+  if (distLabelEl) {
+    distLabelEl.textContent = `${distLeft}m TO ${mission.customerFlat.toUpperCase()}`;
+  }
+
+  const distFillEl = document.getElementById('rd-dist-fill');
+  if (distFillEl) distFillEl.style.width = `${pct}%`;
+
+  // Mount/unmount phone popup ONLY when call state actually transitions
+  const nextCallKey = activeCall ? `${activeCall.callerName}:${activeCall.line}` : '';
+  if (nextCallKey !== activeCallKey) {
+    activeCallKey = nextCallKey;
+    const callSlot = document.getElementById('rd-call-slot');
+    if (callSlot) {
+      if (activeCall) {
+        callSlot.innerHTML = `
+          <div class="phone-popup">
+            ${makePortraitEl(activeCall.portraitKey, activeCall.avatarInitials)}
+            <div class="phone-meta">
+              <span class="phone-caller-name">📞 ${escapeHtml(activeCall.callerName)}</span>
+              <span class="phone-text">"${escapeHtml(activeCall.line)}"</span>
+            </div>
+          </div>
+        `;
+      } else {
+        callSlot.innerHTML = '';
+      }
+    }
+  }
+}
+
+export function showApartmentHUD(
+  mission: MissionDef,
+  timeRemaining: number,
+  hintText: string,
+): void {
+  const el = rootEl();
+  if (currentHudMode !== 'apartment') {
+    currentHudMode = 'apartment';
+    activeCallKey = '';
+    el.innerHTML = `
+      <div class="hud-bar">
+        <div class="hud-chip">
+          <span class="hud-label">DELIVER TO</span>
+          <span class="hud-value" id="ap-flat"></span>
+        </div>
+        <div class="hud-chip" style="text-align:right; align-items:flex-end;">
+          <span class="hud-label">TIME LEFT</span>
+          <span class="hud-value" id="ap-timer"></span>
+        </div>
+      </div>
+      <div class="hud-banner" id="ap-hint"></div>
+      <div id="toast-layer" class="toast-layer"></div>
+    `;
+  }
+
+  const flatEl = document.getElementById('ap-flat');
+  if (flatEl) flatEl.textContent = mission.customerFlat.toUpperCase();
+
+  const timerEl = document.getElementById('ap-timer');
+  if (timerEl) {
+    timerEl.textContent = `${Math.max(0, Math.ceil(timeRemaining))}s`;
+    timerEl.classList.toggle('urgent', timeRemaining < 20);
+  }
+
+  const hintEl = document.getElementById('ap-hint');
+  if (hintEl) hintEl.textContent = hintText;
+}
+
+export function spawnToast(text: string): void {
+  const layer = ensureToastLayer();
+  const node = document.createElement('div');
+  node.className = 'toast-badge';
+  node.textContent = text;
+  layer.appendChild(node);
+  window.setTimeout(() => node.remove(), 900);
+}
+
+export function showMissionScorecard(
+  mission: MissionDef,
+  timeRemaining: number,
+  nearMisses: number,
+  tipEarned: number,
+  onNext: () => void,
+  onMenu: () => void,
+): void {
+  currentHudMode = '';
+  activeCallKey = '';
+  const el = rootEl();
+  const onTime = timeRemaining > 0;
+  const reply = onTime ? mission.onTimeReply : mission.lateReply;
+
+  el.innerHTML = `
+    <div class="modal-backdrop">
+      <div class="scorecard">
+        <div class="scorecard-top">
+          ${makePortraitEl(mission.portraitKey, mission.avatarInitials)}
+          <div>
+            <span class="brand-pill" style="margin-bottom:6px; background:${onTime ? '#57a773' : '#f59e42'}; color:${onTime ? '#fff3d6' : '#23171c'};">
+              ${onTime ? 'DELIVERED ON TIME!' : 'DELIVERED LATE'}
+            </span>
+            <div style="font-family:'Press Start 2P',monospace; font-size:clamp(10px,1.2vw,14px); color:#fff3d6; margin-bottom:4px;">
+              ${escapeHtml(mission.customerName)} · ${escapeHtml(mission.customerFlat)}
+            </div>
+            <div style="font-size:clamp(16px,1.75vw,21px); color:#fbd38d; line-height:1.15;">
+              "${escapeHtml(reply)}"
+            </div>
+          </div>
+        </div>
+        <div class="score-grid">
+          <div class="score-stat">
+            <span class="hud-label">TIME LEFT</span>
+            <div class="hud-value" style="margin-top:4px;">${Math.max(0, Math.ceil(timeRemaining))}s</div>
+          </div>
+          <div class="score-stat">
+            <span class="hud-label">NEAR MISSES</span>
+            <div class="hud-value" style="margin-top:4px;">${nearMisses}</div>
+          </div>
+          <div class="score-stat">
+            <span class="hud-label">TIP EARNED</span>
+            <div class="hud-value" style="margin-top:4px; color:#8ee09e;">₹${tipEarned}</div>
+          </div>
+        </div>
+        <div class="scorecard-actions">
+          <button id="btn-menu" class="pixel-btn secondary">TITLE</button>
+          <button id="btn-next" class="pixel-btn">NEXT ORDER ▸</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('btn-next')?.addEventListener('click', onNext);
+  document.getElementById('btn-menu')?.addEventListener('click', onMenu);
+}

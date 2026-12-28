@@ -1,0 +1,128 @@
+[
+  {
+    "id": "chai_golden",
+    "sceneKey": "chai_tapri",
+    "locationLabel": "RAJU CHAI TAPRI · 5:42 PM",
+    "steamAnchor": [
+      { "x": 124, "y": 118 },
+      { "x": 284, "y": 154 }
+    ],
+    "dialogueSets": [
+      [
+        {
+          "speaker": "Aarav",
+          "text": "One more ginger cutting before the 6 PM surge hits...",
+          "x": 38,
+          "y": 19,
+          "tail": "left"
+        },
+        {
+          "speaker": "Raju Uncle",
+          "text": "Drink slow, hero! Your scooter engine runs cooler than you.",
+          "x": 12,
+          "y": 16,
+          "tail": "left"
+        }
+      ],
+      [
+        {
+          "speaker": "Aarav",
+          "text": "Sunset sky looks like masala chai spilled across the clouds.",
+          "x": 38,
+          "y": 20,
+          "tail": "left"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "Bet my phone rings the exact second I take a sip.",
+          "x": 39,
+          "y": 18,
+          "tail": "left"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "flyover_dog",
+    "sceneKey": "flyover_sunset",
+    "locationLabel": "RING ROAD FLYOVER · 6:10 PM",
+    "steamAnchor": [],
+    "dialogueSets": [
+      [
+        {
+          "speaker": "Aarav",
+          "text": "Hey buddy, you got the best sunset seat in the whole city.",
+          "x": 18,
+          "y": 40,
+          "tail": "left"
+        },
+        {
+          "speaker": "Biscuit (Dog)",
+          "text": "*wags tail furiously hoping there is paneer in that bag*",
+          "x": 8,
+          "y": 38,
+          "tail": "left"
+        }
+      ],
+      [
+        {
+          "speaker": "Aarav",
+          "text": "47 deliveries down this week. Still haven't seen a dull evening.",
+          "x": 40,
+          "y": 24,
+          "tail": "right"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "Wait... who orders ice cream AND umbrellas together?!",
+          "x": 38,
+          "y": 22,
+          "tail": "right"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "chai_twilight",
+    "sceneKey": "chai_tapri_twilight",
+    "locationLabel": "RAJU CHAI TAPRI · 6:48 PM",
+    "steamAnchor": [
+      { "x": 124, "y": 118 },
+      { "x": 284, "y": 154 }
+    ],
+    "dialogueSets": [
+      [
+        {
+          "speaker": "Raju Uncle",
+          "text": "Last rush of the evening, beta. Every host forgot the snacks!",
+          "x": 12,
+          "y": 16,
+          "tail": "left"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "My knees remember every 4th-floor walk-up too.",
+          "x": 38,
+          "y": 18,
+          "tail": "left"
+        }
+      ],
+      [
+        {
+          "speaker": "Aarav",
+          "text": "Lights coming on all over the block. Kind of peaceful.",
+          "x": 38,
+          "y": 19,
+          "tail": "left"
+        },
+        {
+          "speaker": "Raju Uncle",
+          "text": "Enjoy the quiet... oops, look at your phone!",
+          "x": 12,
+          "y": 16,
+          "tail": "left"
+        }
+      ]
+    ]
+  }
+]
