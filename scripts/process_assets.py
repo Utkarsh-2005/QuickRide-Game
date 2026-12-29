@@ -259,9 +259,11 @@ def main() -> None:
     # 1. Full scenes (native 480x270 golden-hour mid-pixel resolution)
     scene_defs = [
         ("chai_tapri_cutscene.jpg", "chai_tapri.png", (480, 270)),
-        ("street_dog_cutscene.jpg", "street_dog.png", (480, 270)),
         ("dark_store_interior.jpg", "dark_store.png", (480, 270)),
-        ("apartment_corridor.jpg", "apartment_corridor.png", (480, 270)),
+        ("apartment_corridor.png", "apartment_corridor.png", (480, 270)),
+        ("cutscene_momo_date.png", "momo_date.png", (480, 270)),
+        ("cutscene_metro_dog.png", "metro_dog.png", (480, 270)),
+        ("cutscene_clinic_twilight.png", "clinic_twilight.png", (480, 270)),
     ]
     for raw_name, out_name, size in scene_defs:
         info = save_scene(raw_name, out_name, size)
@@ -269,10 +271,33 @@ def main() -> None:
             manifest["scenes"][info["key"]] = info
             print(f"[scene] {out_name} ({size[0]}x{size[1]})")
 
+    # Optional twilight tint variant of chai tapri for late-evening rotation
+    chai_src = SCENES_DIR / "chai_tapri.png"
+    if chai_src.exists():
+        from PIL import ImageEnhance
+        twi = ImageEnhance.Brightness(Image.open(chai_src).convert("RGB")).enhance(0.84)
+        twi = ImageEnhance.Color(twi).enhance(1.08)
+        px = twi.load()
+        tw, th = twi.size
+        for y in range(th):
+            for x in range(tw):
+                r, g, b = px[x, y]
+                if 0.299 * r + 0.587 * g + 0.114 * b < 145:
+                    px[x, y] = (max(0, int(r * 0.84)), max(0, int(g * 0.86)), min(255, int(b * 1.24 + 14)))
+        twi_out = SCENES_DIR / "chai_tapri_twilight.png"
+        twi.save(twi_out, "PNG")
+        manifest["scenes"]["chai_tapri_twilight"] = {
+            "key": "chai_tapri_twilight",
+            "url": "assets/scenes/chai_tapri_twilight.png",
+            "width": tw,
+            "height": th,
+        }
+        print(f"[scene] chai_tapri_twilight.png ({tw}x{th})")
+
     # 2. Customer portraits (quantized to tie cleanly with pixel art)
     portrait_defs = [
         ("caller_portrait_urgent.jpg", "ananya_urgent.png", 128),
-        ("caller_portrait_uncle.jpg", "sharma_uncle.png", 128),
+        ("caller_portrait_rohit.png", "rohit_urgent.png", 128),
     ]
     for raw_name, out_name, size in portrait_defs:
         info = save_portrait(raw_name, out_name, size)
@@ -292,11 +317,11 @@ def main() -> None:
             ],
         ),
         (
-            "rider_rear_scooter_sheet.jpg",
+            "rider_rear_scooter_sheet.png",
             [
-                ("rider_rear_left", 74),
-                ("rider_rear_center", 74),
-                ("rider_rear_right", 74),
+                ("rider_rear_left", 76),
+                ("rider_rear_center", 76),
+                ("rider_rear_right", 76),
             ],
         ),
         (

@@ -62,8 +62,8 @@ class SoundEngine {
   }
 
   public playPickup(): void {
-    this.tone(520, 0.09, 'square', 0.06, 540, 0);
-    this.tone(780, 0.14, 'square', 0.06, 860, 0.08);
+    this.tone(540, 0.06, 'sine', 0.024, 580, 0);
+    this.tone(760, 0.09, 'triangle', 0.022, 820, 0.055);
   }
 
   public playPackBag(): void {
@@ -91,6 +91,17 @@ class SoundEngine {
   public playDoorbell(): void {
     this.tone(784, 0.22, 'sine', 0.1, 784, 0);
     this.tone(659, 0.36, 'sine', 0.1, 650, 0.22);
+  }
+
+  public playClinicQuiet(): void {
+    // Somber, heavy minor-key descent + lonely distant phone ring
+    this.tone(110.0, 1.9, 'sine', 0.045, 108.0, 0);        // Low A2 drone
+    this.tone(261.63, 1.1, 'sine', 0.028, 258.0, 0.05);     // C4 (minor 3rd)
+    this.tone(329.63, 0.9, 'triangle', 0.018, 311.13, 0.1); // E4 -> Eb4 ache
+    this.tone(246.94, 1.35, 'sine', 0.026, 220.0, 0.72);    // B3 -> A3 sigh
+    // Distant, muffled missed-call tone
+    this.tone(392.0, 0.16, 'sine', 0.014, 388.0, 1.25);
+    this.tone(349.23, 0.24, 'sine', 0.012, 345.0, 1.48);
   }
 
   public playSuccess(): void {

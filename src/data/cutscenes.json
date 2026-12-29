@@ -4,8 +4,11 @@
     "sceneKey": "chai_tapri",
     "locationLabel": "RAJU CHAI TAPRI · 5:42 PM",
     "steamAnchor": [
-      { "x": 124, "y": 118 },
-      { "x": 284, "y": 154 }
+      { "x": 124, "y": 118, "driftX": 2, "rise": 24, "count": 7 },
+      { "x": 284, "y": 154, "driftX": 1, "rise": 20, "count": 6 }
+    ],
+    "twinkleLights": [
+      { "x": 171, "y": 101, "radius": 24, "color": "#ffd07a", "alpha": 0.24 }
     ],
     "dialogueSets": [
       [
@@ -39,45 +42,155 @@
           "y": 18,
           "tail": "left"
         }
+      ],
+      [
+        {
+          "speaker": "Raju Uncle",
+          "text": "Extra elaichi today, beta. You look like you rode across half the city.",
+          "x": 12,
+          "y": 16,
+          "tail": "left"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "Only three sectors, Uncle. Still got another two hours left!",
+          "x": 38,
+          "y": 19,
+          "tail": "left"
+        }
       ]
     ]
   },
   {
-    "id": "flyover_dog",
-    "sceneKey": "flyover_sunset",
-    "locationLabel": "RING ROAD FLYOVER · 6:10 PM",
-    "steamAnchor": [],
+    "id": "momo_date",
+    "sceneKey": "momo_date",
+    "locationLabel": "CORNER MOMO CART · 6:08 PM",
+    "steamAnchor": [
+      { "x": 254, "y": 212, "driftX": 4, "rise": 42, "count": 10 },
+      { "x": 247, "y": 216, "driftX": -2, "rise": 32, "count": 6 }
+    ],
+    "twinkleLights": [
+      { "x": 42, "y": 33, "radius": 11, "color": "#ffd27a", "alpha": 0.22 },
+      { "x": 78, "y": 41, "radius": 11, "color": "#ffd27a", "alpha": 0.2 },
+      { "x": 120, "y": 46, "radius": 11, "color": "#ffd27a", "alpha": 0.22 },
+      { "x": 160, "y": 47, "radius": 11, "color": "#ffd27a", "alpha": 0.2 },
+      { "x": 206, "y": 44, "radius": 11, "color": "#ffd27a", "alpha": 0.22 },
+      { "x": 250, "y": 39, "radius": 11, "color": "#ffd27a", "alpha": 0.2 },
+      { "x": 304, "y": 29, "radius": 11, "color": "#ffd27a", "alpha": 0.24 },
+      { "x": 360, "y": 14, "radius": 11, "color": "#ffd27a", "alpha": 0.22 },
+      { "x": 398, "y": 22, "radius": 11, "color": "#ffd27a", "alpha": 0.24 },
+      { "x": 400, "y": 81, "radius": 10, "color": "#ffcb66", "alpha": 0.2 },
+      { "x": 436, "y": 72, "radius": 10, "color": "#ffcb66", "alpha": 0.2 }
+    ],
+    "phoneGlow": { "x": 158, "y": 244, "radius": 18, "color": "#7ec4ff", "alpha": 0.32 },
     "dialogueSets": [
       [
         {
           "speaker": "Aarav",
-          "text": "Hey buddy, you got the best sunset seat in the whole city.",
-          "x": 18,
-          "y": 40,
+          "text": "I swear I put the app on pause for twenty minutes...",
+          "x": 12,
+          "y": 16,
           "tail": "left"
         },
         {
-          "speaker": "Biscuit (Dog)",
-          "text": "*wags tail furiously hoping there is paneer in that bag*",
+          "speaker": "Meera",
+          "text": "It's okay. Eat one hot momo first before the city steals you again.",
+          "x": 44,
+          "y": 16,
+          "tail": "right"
+        }
+      ],
+      [
+        {
+          "speaker": "Meera",
+          "text": "Do you ever get to just finish a cup of cold coffee in one sitting?",
+          "x": 44,
+          "y": 16,
+          "tail": "right"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "Hey, today is my record—half the cup and zero pings so far!",
+          "x": 12,
+          "y": 18,
+          "tail": "left"
+        }
+      ],
+      [
+        {
+          "speaker": "Meera",
+          "text": "You always smell like cardamom chai and evening traffic.",
+          "x": 44,
+          "y": 16,
+          "tail": "right"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "That's the limited-edition JaldiDrop cologne. Careful, it's rare!",
+          "x": 12,
+          "y": 18,
+          "tail": "left"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "metro_dog",
+    "sceneKey": "metro_dog",
+    "locationLabel": "RING ROAD PILLAR · 6:26 PM",
+    "steamAnchor": [],
+    "sunGlow": { "x": 325, "y": 124, "radius": 38, "color": "#ffe296", "alpha": 0.16 },
+    "twinkleLights": [
+      { "x": 277, "y": 45, "radius": 16, "color": "#ffd27a", "alpha": 0.2 },
+      { "x": 434, "y": 108, "radius": 14, "color": "#ffd27a", "alpha": 0.2 }
+    ],
+    "dialogueSets": [
+      [
+        {
+          "speaker": "Maa (on phone)",
+          "text": "Beta, did you eat anything proper today or just biscuits again?",
           "x": 8,
-          "y": 38,
+          "y": 14,
+          "tail": "left"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "Ate parathas at noon, Maa. Hanging out with Biscuit right now!",
+          "x": 34,
+          "y": 18,
           "tail": "left"
         }
       ],
       [
         {
           "speaker": "Aarav",
-          "text": "47 deliveries down this week. Still haven't seen a dull evening.",
-          "x": 40,
+          "text": "Look at you grinning. You don't have a 10-minute timer, huh?",
+          "x": 26,
+          "y": 16,
+          "tail": "left"
+        },
+        {
+          "speaker": "Biscuit (Dog)",
+          "text": "*gentle happy pant hoping the next order drops a stray samosa*",
+          "x": 48,
           "y": 24,
           "tail": "right"
+        }
+      ],
+      [
+        {
+          "speaker": "Maa (on phone)",
+          "text": "Come home before it gets too late. Your sister saved paneer for you.",
+          "x": 8,
+          "y": 14,
+          "tail": "left"
         },
         {
           "speaker": "Aarav",
-          "text": "Wait... who orders ice cream AND umbrellas together?!",
-          "x": 38,
-          "y": 22,
-          "tail": "right"
+          "text": "Just two more drops, Maa. Tell her not to finish the gravy!",
+          "x": 34,
+          "y": 18,
+          "tail": "left"
         }
       ]
     ]
@@ -85,10 +198,13 @@
   {
     "id": "chai_twilight",
     "sceneKey": "chai_tapri_twilight",
-    "locationLabel": "RAJU CHAI TAPRI · 6:48 PM",
+    "locationLabel": "RAJU CHAI TAPRI · 6:52 PM",
     "steamAnchor": [
-      { "x": 124, "y": 118 },
-      { "x": 284, "y": 154 }
+      { "x": 124, "y": 118, "driftX": 2, "rise": 24, "count": 7 },
+      { "x": 284, "y": 154, "driftX": 1, "rise": 20, "count": 6 }
+    ],
+    "twinkleLights": [
+      { "x": 171, "y": 101, "radius": 28, "color": "#ffd07a", "alpha": 0.3 }
     ],
     "dialogueSets": [
       [
@@ -118,6 +234,22 @@
         {
           "speaker": "Raju Uncle",
           "text": "Enjoy the quiet... oops, look at your phone!",
+          "x": 12,
+          "y": 16,
+          "tail": "left"
+        }
+      ],
+      [
+        {
+          "speaker": "Aarav",
+          "text": "People order ice cream at 7 PM and expect it frozen solid in 8 minutes.",
+          "x": 38,
+          "y": 19,
+          "tail": "left"
+        },
+        {
+          "speaker": "Raju Uncle",
+          "text": "And yet you always make it. Careful on the turn near Sector 4!",
           "x": 12,
           "y": 16,
           "tail": "left"

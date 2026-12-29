@@ -1,0 +1,295 @@
+{
+  "_comment": "Centralized cutscene dialogue script. Add, remove, or reorder lines in any conversation array; each cutscene randomly picks one conversation.",
+  "chai_golden": {
+    "conversations": [
+      [
+        {
+          "speaker": "Raju Uncle",
+          "text": "You've been staring at that empty glass for five minutes, hero.",
+          "x": 12,
+          "y": 16,
+          "tail": "left"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "Just calculating how many ten-minute orders equal one month's rent.",
+          "x": 38,
+          "y": 19,
+          "tail": "left"
+        },
+        {
+          "speaker": "Raju Uncle",
+          "text": "And?",
+          "x": 12,
+          "y": 16,
+          "tail": "left"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "Enough to make me order another cutting chai.",
+          "x": 38,
+          "y": 19,
+          "tail": "left"
+        }
+      ],
+      [
+        {
+          "speaker": "Aarav",
+          "text": "Everyone takes photos of the sunset like it's a festival. To me it just means surge pricing starts.",
+          "x": 36,
+          "y": 18,
+          "tail": "left"
+        },
+        {
+          "speaker": "Raju Uncle",
+          "text": "At least the tea is hot.",
+          "x": 12,
+          "y": 16,
+          "tail": "left"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "Barely. Like my phone battery.",
+          "x": 38,
+          "y": 19,
+          "tail": "left"
+        }
+      ],
+      [
+        {
+          "speaker": "Raju Uncle",
+          "text": "You look thrilled to be alive today, beta.",
+          "x": 12,
+          "y": 16,
+          "tail": "left"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "Just resting my knees before someone orders two liters of soda to a fourth-floor walk-up.",
+          "x": 36,
+          "y": 18,
+          "tail": "left"
+        }
+      ]
+    ]
+  },
+  "momo_date": {
+    "conversations": [
+      [
+        {
+          "speaker": "Meera",
+          "text": "My mother asked again today when we're going to book a flat.",
+          "x": 44,
+          "y": 15,
+          "tail": "right"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "Tell her the broker wants six months' deposit and my app pays in ₹40 tips.",
+          "x": 10,
+          "y": 17,
+          "tail": "left"
+        },
+        {
+          "speaker": "Meera",
+          "text": "Aarav, don't shut down on me. We're trying.",
+          "x": 44,
+          "y": 15,
+          "tail": "right"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "I know. Just... hard to plan a wedding when you can't even afford the down payment on a 1BHK.",
+          "x": 10,
+          "y": 17,
+          "tail": "left"
+        }
+      ],
+      [
+        {
+          "speaker": "Meera",
+          "text": "You haven't touched the last momo. It's getting cold.",
+          "x": 44,
+          "y": 16,
+          "tail": "right"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "Waiting for the phone to buzz. Every time I take a bite, someone needs coriander in eight minutes.",
+          "x": 10,
+          "y": 16,
+          "tail": "left"
+        },
+        {
+          "speaker": "Meera",
+          "text": "Can't we pretend we're normal people for twenty minutes?",
+          "x": 44,
+          "y": 16,
+          "tail": "right"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "Normal people don't check their acceptance rate over cold coffee.",
+          "x": 10,
+          "y": 18,
+          "tail": "left"
+        }
+      ],
+      [
+        {
+          "speaker": "Aarav",
+          "text": "My friend got a bank loan approved yesterday. Thirty-year EMI for a matchbox.",
+          "x": 10,
+          "y": 16,
+          "tail": "left"
+        },
+        {
+          "speaker": "Meera",
+          "text": "Would you rather live at our parents' forever?",
+          "x": 44,
+          "y": 16,
+          "tail": "right"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "No. I'd just like to get married without needing a miracle first.",
+          "x": 10,
+          "y": 18,
+          "tail": "left"
+        }
+      ]
+    ]
+  },
+  "metro_dog": {
+    "conversations": [
+      [
+        {
+          "speaker": "Maa (on phone)",
+          "text": "Your cousin just bought a car, beta. When are you leaving that scooter job?",
+          "x": 8,
+          "y": 14,
+          "tail": "left"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "Right after the scooter pays off my degree, Maa.",
+          "x": 34,
+          "y": 18,
+          "tail": "left"
+        },
+        {
+          "speaker": "Biscuit (Dog)",
+          "text": "*stares blankly, equally exhausted by the economy*",
+          "x": 48,
+          "y": 24,
+          "tail": "right"
+        }
+      ],
+      [
+        {
+          "speaker": "Aarav",
+          "text": "You're the only one in Sector 4 who doesn't rate me two stars when traffic jams.",
+          "x": 26,
+          "y": 16,
+          "tail": "left"
+        },
+        {
+          "speaker": "Biscuit (Dog)",
+          "text": "*thumps tail once against the concrete curb, says nothing*",
+          "x": 48,
+          "y": 24,
+          "tail": "right"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "Yeah. Me neither, buddy.",
+          "x": 28,
+          "y": 18,
+          "tail": "left"
+        }
+      ],
+      [
+        {
+          "speaker": "Maa (on phone)",
+          "text": "Did you eat lunch at least, or just drink tea all afternoon?",
+          "x": 8,
+          "y": 14,
+          "tail": "left"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "Tea counts as lunch if you dip a biscuit in it.",
+          "x": 34,
+          "y": 18,
+          "tail": "left"
+        }
+      ]
+    ]
+  },
+  "chai_twilight": {
+    "conversations": [
+      [
+        {
+          "speaker": "Raju Uncle",
+          "text": "Almost dark. You still out here chasing incentives?",
+          "x": 12,
+          "y": 16,
+          "tail": "left"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "Algorithm says one more delivery unlocks a ₹150 bonus. So, yeah.",
+          "x": 36,
+          "y": 18,
+          "tail": "left"
+        },
+        {
+          "speaker": "Raju Uncle",
+          "text": "That app owns your evening, doesn't it?",
+          "x": 12,
+          "y": 16,
+          "tail": "left"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "Just the evenings. And most of the afternoons.",
+          "x": 38,
+          "y": 19,
+          "tail": "left"
+        }
+      ],
+      [
+        {
+          "speaker": "Aarav",
+          "text": "Funny how everyone's curtains close at 7 PM and my shift is just peaking.",
+          "x": 36,
+          "y": 18,
+          "tail": "left"
+        },
+        {
+          "speaker": "Raju Uncle",
+          "text": "Careful on the Ring Road turn. Nobody slows down at dusk.",
+          "x": 12,
+          "y": 16,
+          "tail": "left"
+        }
+      ],
+      [
+        {
+          "speaker": "Aarav",
+          "text": "My helmet visor is scratched, my back hurts, and someone is about to order ice cream.",
+          "x": 36,
+          "y": 18,
+          "tail": "left"
+        },
+        {
+          "speaker": "Raju Uncle",
+          "text": "Speak of the devil. Your pocket's buzzing.",
+          "x": 12,
+          "y": 16,
+          "tail": "left"
+        }
+      ]
+    ]
+  }
+}

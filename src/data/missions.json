@@ -39,7 +39,7 @@
     "roadDistanceM": 900,
     "trafficDensity": 0.9,
     "midRideCall": {
-      "triggerProgress": 0.42,
+      "triggerProgress": 0.38,
       "callerName": "ANANYA · FLAT 302",
       "portraitKey": "ananya_urgent",
       "avatarInitials": "AM",
@@ -53,11 +53,12 @@
     "id": "mission_rohit",
     "code": "JD-409",
     "title": "Hostel Study Fuel",
-    "cutsceneId": "flyover_dog",
-    "timeLimitSec": 72,
+    "cutsceneId": "momo_date",
+    "timeLimitSec": 74,
     "customerName": "Rohit K.",
     "customerFlat": "Flat 304",
     "doorIndex": 3,
+    "portraitKey": "rohit_urgent",
     "avatarInitials": "RK",
     "orderItems": [
       {
@@ -86,10 +87,11 @@
       }
     ],
     "roadDistanceM": 1150,
-    "trafficDensity": 1.15,
+    "trafficDensity": 1.1,
     "midRideCall": {
       "triggerProgress": 0.36,
       "callerName": "ROHIT · FLAT 304",
+      "portraitKey": "rohit_urgent",
       "avatarInitials": "RK",
       "line": "Bro if my roommate eats one more dry biscuit during exam prep he's gonna cry. Step on it!"
     },
@@ -98,10 +100,10 @@
     "baseTip": 55
   },
   {
-    "id": "mission_sharma",
+    "id": "mission_metro",
     "code": "JD-415",
     "title": "Surprise Cake Crisis",
-    "cutsceneId": "chai_twilight",
+    "cutsceneId": "metro_dog",
     "timeLimitSec": 78,
     "customerName": "Ananya M.",
     "customerFlat": "Flat 301",
@@ -142,10 +144,10 @@
         "y": 116
       }
     ],
-    "roadDistanceM": 1350,
-    "trafficDensity": 1.3,
+    "roadDistanceM": 1300,
+    "trafficDensity": 1.25,
     "midRideCall": {
-      "triggerProgress": 0.48,
+      "triggerProgress": 0.44,
       "callerName": "ANANYA · FLAT 301",
       "portraitKey": "ananya_urgent",
       "avatarInitials": "AM",
@@ -154,5 +156,55 @@
     "onTimeReply": "Twice in one evening and STILL undefeated! You deserve a JaldiDrop cape honestly.",
     "lateReply": "We stalled him in the stairwell with jokes! Thanks for making the climb!",
     "baseTip": 75
+  },
+  {
+    "id": "mission_late",
+    "code": "JD-422",
+    "title": "Midnight Magg-ency",
+    "cutsceneId": "chai_twilight",
+    "timeLimitSec": 76,
+    "customerName": "Rohit K.",
+    "customerFlat": "Flat 303",
+    "doorIndex": 2,
+    "portraitKey": "rohit_urgent",
+    "avatarInitials": "RK",
+    "orderItems": [
+      {
+        "id": "noodles3",
+        "label": "Cheese Noodles (x3)",
+        "shortLabel": "Noodles",
+        "color": "#f4b41a",
+        "x": 78,
+        "y": 116
+      },
+      {
+        "id": "soda3",
+        "label": "Cold Cola (2L)",
+        "shortLabel": "Cola",
+        "color": "#e05252",
+        "x": 288,
+        "y": 168
+      },
+      {
+        "id": "chips3",
+        "label": "Tangy Chips",
+        "shortLabel": "Chips",
+        "color": "#f59e42",
+        "x": 190,
+        "y": 168
+      }
+    ],
+    "roadDistanceM": 1400,
+    "trafficDensity": 1.32,
+    "midRideCall": {
+      "triggerProgress": 0.46,
+      "callerName": "ROHIT · FLAT 303",
+      "portraitKey": "rohit_urgent",
+      "avatarInitials": "RK",
+      "line": "Drive safe okay? My roommate can survive 2 extra minutes — I saw the traffic outside."
+    },
+    "onTimeReply": "Wait, you STILL made it early?! Actual legend. Drink some water too, bhai.",
+    "lateReply": "Hey, glad you got here in one piece. Snacks taste better when nobody rushes.",
+    "baseTip": 80
   }
 ]

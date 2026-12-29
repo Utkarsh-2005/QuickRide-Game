@@ -1,0 +1,126 @@
+{
+  "items": {
+    "noodles": {
+      "id": "noodles",
+      "label": "Masala Noodles (x2)",
+      "shortLabel": "Noodles",
+      "color": "#f4b41a",
+      "x": 76,
+      "y": 116
+    },
+    "greens": {
+      "id": "greens",
+      "label": "Coriander & Greens",
+      "shortLabel": "Greens",
+      "color": "#57a773",
+      "x": 144,
+      "y": 116
+    },
+    "chips": {
+      "id": "chips",
+      "label": "Spicy Masala Chips",
+      "shortLabel": "Chips",
+      "color": "#f59e42",
+      "x": 196,
+      "y": 116
+    },
+    "milk": {
+      "id": "milk",
+      "label": "Toned Milk Pack",
+      "shortLabel": "Milk",
+      "color": "#6cb6f5",
+      "x": 284,
+      "y": 116
+    },
+    "soda_blue": {
+      "id": "soda_blue",
+      "label": "Sparkling Water (2L)",
+      "shortLabel": "Sparkling",
+      "color": "#5c9ce6",
+      "x": 314,
+      "y": 168
+    },
+    "cola": {
+      "id": "cola",
+      "label": "Chilled Cola Crates",
+      "shortLabel": "Cola",
+      "color": "#e05252",
+      "x": 284,
+      "y": 168
+    },
+    "atta": {
+      "id": "atta",
+      "label": "Fresh Atta Sack",
+      "shortLabel": "Atta",
+      "color": "#d8be98",
+      "x": 376,
+      "y": 116
+    },
+    "pickles": {
+      "id": "pickles",
+      "label": "Mango Pickle Jar",
+      "shortLabel": "Pickle",
+      "color": "#d96b43",
+      "x": 138,
+      "y": 168
+    },
+    "juice": {
+      "id": "juice",
+      "label": "Chilled Nimbu Pani",
+      "shortLabel": "Nimbu",
+      "color": "#7ec86b",
+      "x": 168,
+      "y": 168
+    },
+    "oranges": {
+      "id": "oranges",
+      "label": "Fresh Oranges & Lime",
+      "shortLabel": "Citrus",
+      "color": "#f59e42",
+      "x": 196,
+      "y": 168
+    },
+    "bread": {
+      "id": "bread",
+      "label": "Bakery Loaf & Butter",
+      "shortLabel": "Bread",
+      "color": "#c97a46",
+      "x": 108,
+      "y": 216
+    },
+    "biscuits": {
+      "id": "biscuits",
+      "label": "Chai Marie Biscuits",
+      "shortLabel": "Biscuits",
+      "color": "#e05252",
+      "x": 76,
+      "y": 216
+    },
+    "potatoes": {
+      "id": "potatoes",
+      "label": "Aloo & Onions (1kg)",
+      "shortLabel": "Veggies",
+      "color": "#c88212",
+      "x": 138,
+      "y": 216
+    }
+  },
+  "orderThemes": {
+    "guests_snacks": {
+      "pool": ["noodles", "chips", "cola", "biscuits", "juice", "oranges"],
+      "count": 3
+    },
+    "hostel_fuel": {
+      "pool": ["noodles", "chips", "milk", "cola", "biscuits", "bread"],
+      "count": 3
+    },
+    "home_kitchen": {
+      "pool": ["atta", "greens", "potatoes", "milk", "pickles", "bread"],
+      "count": 4
+    },
+    "party_chill": {
+      "pool": ["cola", "soda_blue", "chips", "noodles", "oranges", "juice"],
+      "count": 3
+    }
+  }
+}

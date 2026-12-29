@@ -35,8 +35,8 @@ export class TrafficRiderScene extends Phaser.Scene {
   private cars: TrafficCar[] = [];
 
   private playerX = 0; // -1..+1 across road lanes
-  private speed = 115; // pseudo km/h
-  private maxSpeed = 165;
+  private speed = 52; // realistic city scooter km/h (0..92 -> green/orange/red!)
+  private maxSpeed = 92;
   private roadScroll = 0;
   private distanceTraveled = 0;
   private roadCurve = 0;
@@ -73,7 +73,7 @@ export class TrafficRiderScene extends Phaser.Scene {
     this.exhausts = [];
     this.hornRings = [];
     this.playerX = 0;
-    this.speed = 92;
+    this.speed = 48;
     this.roadScroll = 0;
     this.distanceTraveled = 0;
     this.roadCurve = 0;
@@ -157,7 +157,7 @@ export class TrafficRiderScene extends Phaser.Scene {
     // Nudge autos gently to show reaction!
     this.cars.forEach((c) => {
       if (c.z < 0.45 && c.lane === Math.round(this.playerX)) {
-        c.speed += 14;
+        c.speed += 7;
       }
     });
   }
@@ -175,17 +175,17 @@ export class TrafficRiderScene extends Phaser.Scene {
     let spriteKey: TrafficCar['spriteKey'] = 'traffic_auto';
     let baseWidth = 50;
     let baseHeight = 58;
-    let speed = 52;
+    let speed = 26;
     if (roll > 0.68) {
       spriteKey = 'traffic_bus';
       baseWidth = 63;
       baseHeight = 78;
-      speed = 42;
+      speed = 20;
     } else if (roll > 0.36) {
       spriteKey = 'traffic_car';
       baseWidth = 56;
       baseHeight = 52;
-      speed = 62;
+      speed = 32;
     }
 
     this.cars.push({
@@ -369,8 +369,8 @@ export class TrafficRiderScene extends Phaser.Scene {
 
     this.playerX = Phaser.Math.Clamp(this.playerX + steer * 1.9 * dt, -0.95, 0.95);
 
-    const targetSpeed = braking ? 55 : boosting ? this.maxSpeed : 118;
-    this.speed = Phaser.Math.Linear(this.speed, targetSpeed, dt * (braking ? 5 : 2.6));
+    const targetSpeed = braking ? 22 : boosting ? this.maxSpeed : 56;
+    this.speed = Phaser.Math.Linear(this.speed, targetSpeed, dt * (braking ? 5 : 2.4));
 
     // Gentle golden-hour road curves
     this.curveTimer -= dt;
@@ -396,9 +396,9 @@ export class TrafficRiderScene extends Phaser.Scene {
       this.triggerHorn();
     }
 
-    // Progress along road
-    this.roadScroll += this.speed * dt * 0.55;
-    this.distanceTraveled += (this.speed / 3.6) * dt * 2.1;
+    // Progress along road (scaled cleanly for 0..92 km/h feel)
+    this.roadScroll += this.speed * dt * 1.1;
+    this.distanceTraveled += (this.speed / 3.6) * dt * 4.2;
 
     // Trigger mid-ride customer phone call!
     const progress = this.distanceTraveled / this.mission.roadDistanceM;
@@ -424,20 +424,29 @@ export class TrafficRiderScene extends Phaser.Scene {
     // Update traffic positions, near-misses & collisions
     for (let i = this.cars.length - 1; i >= 0; i--) {
       const car = this.cars[i];
-      const relSpeed = Math.max(12, this.speed - car.speed);
-      car.z -= (relSpeed / 190) * dt;
+      const relSpeed = Math.max(8, this.speed - car.speed);
+      car.z -= (relSpeed / 100) * dt;
 
       // Check collision & near-miss zone right near player
       if (!car.hit && car.z < 0.12 && car.z > -0.02) {
         const laneDiff = Math.abs(car.lane - this.playerX);
         if (laneDiff < 0.34) {
           car.hit = true;
-          this.speed = 38;
-          this.shakeTime = 0.25;
+          this.speed = 18;
+          this.shakeTime = 0.28;
           gameState.crashes += 1;
           sfx.playCrash();
-          spawnToast('OUCH! WATCH THE AUTO!');
-        } else if (!car.nearMissed && laneDiff < 0.64 && this.speed > 95) {
+          if (gameState.crashes >= 3) {
+            // Rare, quiet, respectful clinic-exterior moment!
+            this.transitioning = true;
+            this.cameras.main.fadeOut(650, 14, 10, 18);
+            this.cameras.main.once('camerafadeoutcomplete', () => {
+              this.scene.start('ClinicScene');
+            });
+            return;
+          }
+          spawnToast(`OUCH! (${gameState.crashes}/3) SLOW DOWN!`);
+        } else if (!car.nearMissed && laneDiff < 0.64 && this.speed > 45) {
           car.nearMissed = true;
           gameState.nearMissCount += 1;
           gameState.timeRemaining += 3;

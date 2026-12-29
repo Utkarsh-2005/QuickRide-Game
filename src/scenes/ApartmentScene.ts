@@ -4,7 +4,9 @@ import {
   advanceMission,
   gameState,
   getCurrentMission,
+  recordDeliveryResult,
   resetMissionRun,
+  unlockNeighbor,
 } from '../state/gameState';
 import type { MissionDef } from '../types';
 import {
@@ -14,7 +16,7 @@ import {
   spawnToast,
 } from '../ui/overlay';
 
-const DOOR_CENTERS = [120, 216, 312, 408];
+const DOOR_CENTERS = [134, 213, 301, 388];
 const FLAT_NUMBERS = ['301', '302', '303', '304'];
 const WRONG_DOOR_LINES = [
   'Wrong door — that uncle is practicing tabla!',
@@ -73,7 +75,7 @@ export class ApartmentScene extends Phaser.Scene {
 
       if (isTarget) {
         // Golden target marker pulsing gently above the customer's doormat!
-        const matGlow = this.add.ellipse(dx, 99, 34, 14, 0xf4b41a, 0.35);
+        const matGlow = this.add.ellipse(dx, 114, 34, 14, 0xf4b41a, 0.35);
         matGlow.setStrokeStyle(2, 0xfff3d6, 0.9);
         this.tweens.add({
           targets: matGlow,
@@ -85,7 +87,7 @@ export class ApartmentScene extends Phaser.Scene {
           repeat: -1,
         });
         const arrow = this.add
-          .text(dx, 14, '▼', {
+          .text(dx, 12, '▼', {
             fontFamily: '"Press Start 2P", monospace',
             fontSize: '9px',
             color: '#f4b41a',
@@ -93,7 +95,7 @@ export class ApartmentScene extends Phaser.Scene {
           .setOrigin(0.5);
         this.tweens.add({
           targets: arrow,
-          y: 18,
+          y: 16,
           duration: 380,
           yoyo: true,
           repeat: -1,
@@ -129,8 +131,9 @@ export class ApartmentScene extends Phaser.Scene {
         this.mission.baseTip +
         gameState.nearMissCount * 10 +
         (onTime ? Math.round(gameState.timeRemaining * 1.2) : 0);
-      gameState.totalTips += tipEarned;
-      gameState.deliveriesDone += 1;
+      recordDeliveryResult(onTime, tipEarned);
+      if (this.mission.customerName.toLowerCase().includes('ananya')) unlockNeighbor('ananya');
+      if (this.mission.customerName.toLowerCase().includes('rohit')) unlockNeighbor('rohit');
 
       showMissionScorecard(
         this.mission,
@@ -174,8 +177,8 @@ export class ApartmentScene extends Phaser.Scene {
       const len = Math.hypot(vx, vy);
       vx /= len;
       vy /= len;
-      this.px = Phaser.Math.Clamp(this.px + vx * 124 * dt, 24, 446);
-      this.py = Phaser.Math.Clamp(this.py + vy * 116 * dt, 98, 206);
+      this.px = Phaser.Math.Clamp(this.px + vx * 124 * dt, 50, 434);
+      this.py = Phaser.Math.Clamp(this.py + vy * 116 * dt, 110, 218);
       if (Math.abs(vx) > Math.abs(vy)) {
         this.facing = vx > 0 ? 'right' : 'left';
       } else {
@@ -197,7 +200,7 @@ export class ApartmentScene extends Phaser.Scene {
     this.playerShadow.setPosition(this.px, this.py + 1);
 
     // Check proximity to doors along top wall
-    if (this.py < 118) {
+    if (this.py < 126) {
       DOOR_CENTERS.forEach((dx, idx) => {
         if (Math.abs(this.px - dx) < 22) {
           if (idx === this.mission.doorIndex) {

@@ -6,6 +6,7 @@ import { CutsceneScene } from './scenes/CutsceneScene';
 import { DarkStoreScene } from './scenes/DarkStoreScene';
 import { TrafficRiderScene } from './scenes/TrafficRiderScene';
 import { ApartmentScene } from './scenes/ApartmentScene';
+import { ClinicScene } from './scenes/ClinicScene';
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -26,6 +27,7 @@ const config: Phaser.Types.Core.GameConfig = {
     DarkStoreScene,
     TrafficRiderScene,
     ApartmentScene,
+    ClinicScene,
   ],
 };
 

@@ -19,12 +19,30 @@ export interface DialogueLine {
   tail?: 'left' | 'right';
 }
 
+export interface GlowPoint {
+  x: number;
+  y: number;
+  radius: number;
+  color: string;
+  alpha: number;
+}
+
+export interface SteamSource {
+  x: number;
+  y: number;
+  driftX?: number;
+  rise?: number;
+  count?: number;
+}
+
 export interface CutsceneDef {
   id: string;
   sceneKey: string;
   locationLabel: string;
-  steamAnchor?: { x: number; y: number }[];
-  ambientTint?: number;
+  steamAnchor?: SteamSource[];
+  twinkleLights?: GlowPoint[];
+  sunGlow?: GlowPoint;
+  phoneGlow?: GlowPoint;
   dialogueSets: DialogueLine[][];
 }
 

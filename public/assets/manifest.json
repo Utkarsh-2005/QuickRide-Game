@@ -18,9 +18,21 @@
       "width": 480,
       "height": 270
     },
-    "flyover_sunset": {
-      "key": "flyover_sunset",
-      "url": "assets/scenes/flyover_sunset.png",
+    "momo_date": {
+      "key": "momo_date",
+      "url": "assets/scenes/momo_date.png",
+      "width": 480,
+      "height": 270
+    },
+    "metro_dog": {
+      "key": "metro_dog",
+      "url": "assets/scenes/metro_dog.png",
+      "width": 480,
+      "height": 270
+    },
+    "clinic_twilight": {
+      "key": "clinic_twilight",
+      "url": "assets/scenes/clinic_twilight.png",
       "width": 480,
       "height": 270
     },
@@ -29,12 +41,30 @@
       "url": "assets/scenes/chai_tapri_twilight.png",
       "width": 480,
       "height": 270
+    },
+    "chai_tapri_bokeh": {
+      "key": "chai_tapri_bokeh",
+      "url": "assets/scenes/chai_tapri_bokeh.png",
+      "width": 480,
+      "height": 270
+    },
+    "metro_dog_bokeh": {
+      "key": "metro_dog_bokeh",
+      "url": "assets/scenes/metro_dog_bokeh.png",
+      "width": 480,
+      "height": 270
     }
   },
   "portraits": {
     "ananya_urgent": {
       "key": "ananya_urgent",
       "url": "assets/portraits/ananya_urgent.png",
+      "width": 128,
+      "height": 128
+    },
+    "rohit_urgent": {
+      "key": "rohit_urgent",
+      "url": "assets/portraits/rohit_urgent.png",
       "width": 128,
       "height": 128
     }
@@ -64,6 +94,24 @@
       "width": 36,
       "height": 40
     },
+    "rider_rear_left": {
+      "key": "rider_rear_left",
+      "url": "assets/sprites/rider_rear_left.png",
+      "width": 46,
+      "height": 76
+    },
+    "rider_rear_center": {
+      "key": "rider_rear_center",
+      "url": "assets/sprites/rider_rear_center.png",
+      "width": 42,
+      "height": 76
+    },
+    "rider_rear_right": {
+      "key": "rider_rear_right",
+      "url": "assets/sprites/rider_rear_right.png",
+      "width": 46,
+      "height": 76
+    },
     "traffic_auto": {
       "key": "traffic_auto",
       "url": "assets/sprites/traffic_auto.png",
@@ -81,24 +129,6 @@
       "url": "assets/sprites/traffic_bus.png",
       "width": 63,
       "height": 78
-    },
-    "rider_rear_left": {
-      "key": "rider_rear_left",
-      "url": "assets/sprites/rider_rear_left.png",
-      "width": 56,
-      "height": 76
-    },
-    "rider_rear_center": {
-      "key": "rider_rear_center",
-      "url": "assets/sprites/rider_rear_center.png",
-      "width": 56,
-      "height": 76
-    },
-    "rider_rear_right": {
-      "key": "rider_rear_right",
-      "url": "assets/sprites/rider_rear_right.png",
-      "width": 56,
-      "height": 76
     }
   }
 }

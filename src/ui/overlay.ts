@@ -1,3 +1,4 @@
+import { NEIGHBOR_BIOS } from '../state/gameState';
 import type { DialogueLine, MissionDef, PhoneCallBeat } from '../types';
 
 const rootEl = (): HTMLElement => {
@@ -48,31 +49,137 @@ function makePortraitEl(
 export function showTitleOverlay(
   deliveriesDone: number,
   totalTips: number,
+  bestStreak: number,
+  unlockedNeighbors: string[],
+  isMuted: boolean,
   onStart: () => void,
+  onToggleMute: () => boolean,
 ): void {
   currentHudMode = '';
   activeCallKey = '';
   const el = rootEl();
+  const unlockedCount = NEIGHBOR_BIOS.filter((n) => unlockedNeighbors.includes(n.id)).length;
+
   el.innerHTML = `
-    <div class="title-card">
-      <div>
-        <span class="brand-pill">JALDIDROP · GOLDEN HOUR SHIFT</span>
-        <h1 class="game-logo">QUICK<br/>RIDE</h1>
-        <p class="game-subtitle">
-          Sip chai. Grab the order. Beat golden-hour traffic. Keep the whole neighborhood fed.
-        </p>
+    <div class="pov-stage" id="pov-stage">
+      <div class="pov-screen-bloom"></div>
+
+      <!-- Dark backlit hand gripping the glowing phone from POV -->
+      <div class="pov-rig" id="pov-rig">
+        <div class="pov-grip-palm"></div>
+        <div class="pov-grip-thumb"></div>
+
+        <div class="pov-phone">
+          <div class="pov-phone-speaker"></div>
+          <div class="pov-phone-screen">
+            <div class="pov-status-bar">
+              <span>5:42 PM</span>
+              <span>5G · 94%</span>
+            </div>
+
+            <div class="pov-app-body">
+              <span class="brand-pill" style="margin-bottom:2px;">JALDIDROP RIDER</span>
+              <h1 class="pov-logo">QUICK<br/>RIDE</h1>
+              <div class="pov-status-pill">● OFFLINE · READY FOR SHIFT</div>
+
+              <div class="pov-stats-grid">
+                <div class="pov-stat-box">
+                  <span class="pov-stat-lbl">DROPS</span>
+                  <span class="pov-stat-val">${deliveriesDone}</span>
+                </div>
+                <div class="pov-stat-box">
+                  <span class="pov-stat-lbl">TIPS</span>
+                  <span class="pov-stat-val">₹${totalTips}</span>
+                </div>
+                <div class="pov-stat-box">
+                  <span class="pov-stat-lbl">STREAK</span>
+                  <span class="pov-stat-val">${bestStreak}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pov-app-actions">
+              <button id="btn-play" class="pixel-btn pov-start-btn">GO ONLINE · START SHIFT ▸</button>
+              <button id="btn-story-log" class="pixel-btn secondary pov-log-btn">
+                NEIGHBORHOOD (${unlockedCount}/${NEIGHBOR_BIOS.length})
+              </button>
+              <div class="pov-bottom-row">
+                <span class="pov-hint">WASD / ARROWS · SPACE HONK</span>
+                <button id="btn-mute" class="pov-mute-btn">${isMuted ? 'SFX: OFF' : 'SFX: ON'}</button>
+              </div>
+            </div>
+
+            <div class="pov-tap-ripple" id="pov-tap-ripple"></div>
+          </div>
+        </div>
       </div>
-      <div style="display:flex; flex-direction:column; gap:12px; align-items:flex-start;">
-        <button id="btn-play" class="pixel-btn">START SHIFT ▸</button>
-        <div class="controls-hint">
-          WASD / Arrows: Move &amp; Steer · Space / H: Honk · Enter: Advance
-          ${deliveriesDone > 0 ? ` · ${deliveriesDone} delivered · ₹${totalTips} tips` : ''}
+
+      <!-- Neighborhood / Story Log Modal -->
+      <div class="modal-backdrop" id="story-log-modal" style="display:none;">
+        <div class="scorecard" style="width:min(86%, 640px); max-height:88%; overflow:auto;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="brand-pill" style="margin:0;">NEIGHBORHOOD LOG · SECTOR 4</span>
+            <button id="btn-close-log" class="pixel-btn secondary" style="padding:7px 12px; font-size:10px;">CLOSE ✕</button>
+          </div>
+          <div class="neighbor-grid">
+            ${NEIGHBOR_BIOS.map((n) => {
+              const unlocked = unlockedNeighbors.includes(n.id);
+              return `
+                <div class="neighbor-card ${unlocked ? '' : 'locked'}">
+                  ${
+                    unlocked
+                      ? makePortraitEl(n.portraitKey, n.initials, 'neighbor-avatar')
+                      : `<div class="phone-portrait avatar-badge neighbor-avatar" style="background:#3a2d3c; color:#8f7e8e;">?</div>`
+                  }
+                  <div class="neighbor-info">
+                    <div class="neighbor-name">${unlocked ? escapeHtml(n.name) : '???'}</div>
+                    <div class="neighbor-tag">${escapeHtml(n.tag)}</div>
+                    <div class="neighbor-bio">
+                      ${unlocked ? escapeHtml(n.bio) : 'Complete more deliveries & evening breaks to meet this person.'}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
         </div>
       </div>
     </div>
   `;
+
+  const stage = document.getElementById('pov-stage');
   const btn = document.getElementById('btn-play');
-  btn?.addEventListener('click', onStart);
+  const muteBtn = document.getElementById('btn-mute');
+  const logModal = document.getElementById('story-log-modal');
+  const openLogBtn = document.getElementById('btn-story-log');
+  const closeLogBtn = document.getElementById('btn-close-log');
+
+  let started = false;
+  btn?.addEventListener('click', () => {
+    if (started) return;
+    started = true;
+    stage?.classList.add('is-tapping');
+    onStart();
+    window.setTimeout(() => {
+      stage?.classList.add('is-zooming');
+    }, 120);
+  });
+
+  muteBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const muted = onToggleMute();
+    muteBtn.textContent = muted ? 'SFX: OFF' : 'SFX: ON';
+  });
+
+  openLogBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (logModal) logModal.style.display = 'flex';
+  });
+
+  closeLogBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (logModal) logModal.style.display = 'none';
+  });
 }
 
 export function showCutsceneBubble(
@@ -212,18 +319,29 @@ export function showRoadHUD(
     el.innerHTML = `
       <div class="hud-bar">
         <div class="hud-chip">
-          <span class="hud-label">SPEED · HONK [SPACE]</span>
-          <span class="hud-value"><span id="rd-speed">0</span> <span style="font-size:0.6em;">KM/H</span></span>
+          <span class="hud-label">CONTROLS</span>
+          <span class="hud-value" style="font-size:clamp(9px,1vw,12px);">HONK [SPACE]</span>
         </div>
         <div class="hud-chip" style="text-align:right; align-items:flex-end;">
           <span class="hud-label" id="rd-dodges">TIME LEFT · 0 DODGES</span>
           <span class="hud-value" id="rd-timer">0s</span>
         </div>
       </div>
-      <div class="distance-wrap">
-        <span class="hud-label" id="rd-dist-label"></span>
-        <div class="distance-track">
-          <div class="distance-fill" id="rd-dist-fill" style="width:0%;"></div>
+      <div class="road-center-hud">
+        <div class="speedo-card">
+          <div class="speedo-top">
+            <span class="hud-label">SPEEDOMETER</span>
+            <span class="speedo-num speedo-zone-green" id="rd-speed">0 <span style="font-size:0.55em;">KM/H</span></span>
+          </div>
+          <div class="speedo-bar-track">
+            <div class="speedo-bar-fill speedo-fill-green" id="rd-speed-fill"></div>
+          </div>
+        </div>
+        <div class="distance-wrap">
+          <span class="hud-label" id="rd-dist-label"></span>
+          <div class="distance-track">
+            <div class="distance-fill" id="rd-dist-fill" style="width:0%;"></div>
+          </div>
         </div>
       </div>
       <div class="phone-slot" id="rd-call-slot"></div>
@@ -234,9 +352,21 @@ export function showRoadHUD(
 
   const pct = Math.min(100, Math.max(0, Math.round(progress * 100)));
   const distLeft = Math.max(0, Math.round(mission.roadDistanceM * (1 - progress)));
+  const roundedSpeed = Math.round(speedKmh);
+  const zone = roundedSpeed <= 30 ? 'green' : roundedSpeed <= 60 ? 'orange' : 'red';
+  const speedPct = Math.min(100, Math.max(4, Math.round((roundedSpeed / 92) * 100)));
 
   const speedEl = document.getElementById('rd-speed');
-  if (speedEl) speedEl.textContent = String(Math.round(speedKmh));
+  if (speedEl) {
+    speedEl.innerHTML = `${roundedSpeed} <span style="font-size:0.55em;">KM/H</span>`;
+    speedEl.className = `speedo-num speedo-zone-${zone}`;
+  }
+
+  const speedFillEl = document.getElementById('rd-speed-fill');
+  if (speedFillEl) {
+    speedFillEl.style.width = `${speedPct}%`;
+    speedFillEl.className = `speedo-bar-fill speedo-fill-${zone}`;
+  }
 
   const dodgesEl = document.getElementById('rd-dodges');
   if (dodgesEl) dodgesEl.textContent = `TIME LEFT · ${nearMisses} DODGES`;
@@ -379,4 +509,36 @@ export function showMissionScorecard(
   `;
   document.getElementById('btn-next')?.addEventListener('click', onNext);
   document.getElementById('btn-menu')?.addEventListener('click', onMenu);
+}
+
+export function showClinicMoment(onContinue: () => void, onMenu: () => void): void {
+  currentHudMode = '';
+  activeCallKey = '';
+  const el = rootEl();
+  el.innerHTML = `
+    <div class="clinic-layer">
+      <div class="clinic-missed-call">
+        <div class="hud-label" style="color:#76c2ff; margin-bottom:4px;">MISSED CALL · MAA</div>
+        <div style="font-size:clamp(15px,1.6vw,19px); color:#fff3d6; line-height:1.15;">
+          "Did you reach safely, beta? Don't rush through red lights — call me when free."
+        </div>
+      </div>
+      <div class="clinic-footer">
+        <div class="clinic-message">
+          <span class="brand-pill" style="background:rgba(35,23,28,0.88); color:#fbd38d; border-color:#fbd38d; margin-bottom:8px;">
+            NEARBY CLINIC
+          </span>
+          <div>
+            Behind every "10-minute delivery" countdown is someone's son, daughter, or friend weaving through evening traffic. Take a breath—the groceries can wait two minutes.
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; flex-shrink:0;">
+          <button id="btn-clinic-menu" class="pixel-btn secondary">TITLE</button>
+          <button id="btn-clinic-go" class="pixel-btn">RIDE SAFE ▸</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('btn-clinic-go')?.addEventListener('click', onContinue);
+  document.getElementById('btn-clinic-menu')?.addEventListener('click', onMenu);
 }
