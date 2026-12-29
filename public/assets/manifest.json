@@ -36,6 +36,24 @@
       "width": 480,
       "height": 270
     },
+    "smoke_closeup_bg": {
+      "key": "smoke_closeup_bg",
+      "url": "assets/scenes/smoke_closeup_bg.png",
+      "width": 480,
+      "height": 270
+    },
+    "smoke_friends_bg": {
+      "key": "smoke_friends_bg",
+      "url": "assets/scenes/smoke_friends_bg.png",
+      "width": 480,
+      "height": 270
+    },
+    "dev_creator_cameo": {
+      "key": "dev_creator_cameo",
+      "url": "assets/scenes/dev_creator_cameo.png",
+      "width": 480,
+      "height": 270
+    },
     "chai_tapri_twilight": {
       "key": "chai_tapri_twilight",
       "url": "assets/scenes/chai_tapri_twilight.png",
@@ -73,7 +91,7 @@
     "rider_down": {
       "key": "rider_down",
       "url": "assets/sprites/rider_down.png",
-      "width": 17,
+      "width": 18,
       "height": 38
     },
     "rider_up": {
@@ -129,6 +147,18 @@
       "url": "assets/sprites/traffic_bus.png",
       "width": 63,
       "height": 78
+    },
+    "smoke_hand_cig": {
+      "key": "smoke_hand_cig",
+      "url": "assets/sprites/smoke_hand_cig.png",
+      "width": 171,
+      "height": 118
+    },
+    "smoke_lighter": {
+      "key": "smoke_lighter",
+      "url": "assets/sprites/smoke_lighter.png",
+      "width": 144,
+      "height": 132
     }
   }
 }

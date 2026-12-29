@@ -291,5 +291,69 @@
         }
       ]
     ]
+  },
+  "smoke_friends": {
+    "conversations": [
+      [
+        {
+          "speaker": "Aarav",
+          "text": "Hope Meera doesn't smell this on my jacket later.",
+          "x": 28,
+          "y": 16,
+          "tail": "left"
+        },
+        {
+          "speaker": "Kabir",
+          "text": "Thought you quit six months ago.",
+          "x": 52,
+          "y": 18,
+          "tail": "right"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "I also thought I'd save money this year. Lot of things didn't stick.",
+          "x": 26,
+          "y": 16,
+          "tail": "left"
+        },
+        {
+          "speaker": "Kabir",
+          "text": "Fair. Base pay dropped ₹4 per order again anyway. Have a drag.",
+          "x": 50,
+          "y": 18,
+          "tail": "right"
+        }
+      ],
+      [
+        {
+          "speaker": "Kabir",
+          "text": "How are you doing these days buddy?",
+          "x": 52,
+          "y": 18,
+          "tail": "right"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "Just getting by...",
+          "x": 28,
+          "y": 16,
+          "tail": "left"
+        },
+        {
+          "speaker": "Kabir",
+          "text": "Don't tell Meera about the cigarettes, at least.",
+          "x": 50,
+          "y": 18,
+          "tail": "right"
+        },
+        {
+          "speaker": "Aarav",
+          "text": "Yeah. She's already stressed enough about us.",
+          "x": 28,
+          "y": 16,
+          "tail": "left"
+        }
+      ]
+    ]
   }
 }

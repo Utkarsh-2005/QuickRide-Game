@@ -25,7 +25,7 @@ const MISSION_THEMES: Record<string, string> = {
 };
 
 export interface NeighborBio {
-  id: 'ananya' | 'rohit' | 'meera' | 'biscuit';
+  id: 'ananya' | 'rohit' | 'meera' | 'biscuit' | 'kabir';
   name: string;
   tag: string;
   portraitKey?: string;
@@ -64,6 +64,13 @@ export const NEIGHBOR_BIOS: NeighborBio[] = [
     initials: '🐶',
     bio: 'Sector 4 stray. Never complains about late deliveries, never leaves a 2-star rating.',
   },
+  {
+    id: 'kabir',
+    name: 'Kabir',
+    tag: 'KIOSK OUTSIDE STORE',
+    initials: 'KB',
+    bio: 'Rides the evening shift for a rival app. Same knee pain, same pay cuts, same tea stall.',
+  },
 ];
 
 const STATS_STORAGE_KEY = 'quickride_shift_stats_v1';
@@ -76,6 +83,8 @@ interface PersistedStats {
   cutsceneQueue: string[];
   visitedDialogues: Record<string, number[]>;
   lastCutsceneId: string;
+  mainCutscenesSeen: string[];
+  finalePlayed: boolean;
 }
 
 function loadStats(): PersistedStats {
@@ -94,6 +103,8 @@ function loadStats(): PersistedStats {
             ? parsed.visitedDialogues
             : {},
         lastCutsceneId: parsed.lastCutsceneId ?? '',
+        mainCutscenesSeen: Array.isArray(parsed.mainCutscenesSeen) ? parsed.mainCutscenesSeen : [],
+        finalePlayed: Boolean(parsed.finalePlayed),
       };
     }
   } catch {
@@ -107,6 +118,8 @@ function loadStats(): PersistedStats {
     cutsceneQueue: [],
     visitedDialogues: {},
     lastCutsceneId: '',
+    mainCutscenesSeen: [],
+    finalePlayed: false,
   };
 }
 
@@ -120,6 +133,8 @@ export function saveStats(): void {
       cutsceneQueue: gameState.cutsceneQueue,
       visitedDialogues: gameState.visitedDialogues,
       lastCutsceneId: gameState.lastCutsceneId,
+      mainCutscenesSeen: gameState.mainCutscenesSeen,
+      finalePlayed: gameState.finalePlayed,
     };
     window.localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(payload));
   } catch {
@@ -134,6 +149,8 @@ export interface SessionState {
   cutsceneQueue: string[];
   visitedDialogues: Record<string, number[]>;
   lastCutsceneId: string;
+  mainCutscenesSeen: string[];
+  finalePlayed: boolean;
   activeOrderItems: OrderItem[];
   timeRemaining: number;
   collectedItemIds: string[];
@@ -183,6 +200,8 @@ export const gameState: SessionState = {
   cutsceneQueue: initial.cutsceneQueue,
   visitedDialogues: initial.visitedDialogues,
   lastCutsceneId: initial.lastCutsceneId,
+  mainCutscenesSeen: initial.mainCutscenesSeen,
+  finalePlayed: initial.finalePlayed,
   activeOrderItems: MISSIONS[0].orderItems,
   timeRemaining: 75,
   collectedItemIds: [],
@@ -203,6 +222,28 @@ export function unlockNeighbor(id: NeighborBio['id']): void {
     gameState.unlockedNeighbors.push(id);
     saveStats();
   }
+}
+
+export function recordMainCutsceneSeen(cutsceneId: string): void {
+  if (
+    CUTSCENES.some((c) => c.id === cutsceneId) &&
+    !gameState.mainCutscenesSeen.includes(cutsceneId)
+  ) {
+    gameState.mainCutscenesSeen.push(cutsceneId);
+    saveStats();
+  }
+}
+
+export function shouldTriggerFinaleCelebration(): boolean {
+  const validSeen = gameState.mainCutscenesSeen.filter((id) =>
+    CUTSCENES.some((c) => c.id === id),
+  );
+  return !gameState.finalePlayed && validSeen.length >= CUTSCENES.length;
+}
+
+export function markFinalePlayed(): void {
+  gameState.finalePlayed = true;
+  saveStats();
 }
 
 export function recordDeliveryResult(onTime: boolean, tipEarned: number): void {

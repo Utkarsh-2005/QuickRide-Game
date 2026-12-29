@@ -7,7 +7,7 @@ const rootEl = (): HTMLElement => {
   return el;
 };
 
-let currentHudMode: '' | 'darkstore' | 'road' | 'apartment' = '';
+let currentHudMode: '' | 'darkstore' | 'road' | 'apartment' | 'smoke' = '';
 let activeCallKey = '';
 
 function ensureToastLayer(): HTMLElement {
@@ -123,14 +123,13 @@ export function showTitleOverlay(
           </div>
           <div class="neighbor-grid">
             ${NEIGHBOR_BIOS.map((n) => {
-              const unlocked = unlockedNeighbors.includes(n.id);
-              return `
+    const unlocked = unlockedNeighbors.includes(n.id);
+    return `
                 <div class="neighbor-card ${unlocked ? '' : 'locked'}">
-                  ${
-                    unlocked
-                      ? makePortraitEl(n.portraitKey, n.initials, 'neighbor-avatar')
-                      : `<div class="phone-portrait avatar-badge neighbor-avatar" style="background:#3a2d3c; color:#8f7e8e;">?</div>`
-                  }
+                  ${unlocked
+        ? makePortraitEl(n.portraitKey, n.initials, 'neighbor-avatar')
+        : `<div class="phone-portrait avatar-badge neighbor-avatar" style="background:#3a2d3c; color:#8f7e8e;">?</div>`
+      }
                   <div class="neighbor-info">
                     <div class="neighbor-name">${unlocked ? escapeHtml(n.name) : '???'}</div>
                     <div class="neighbor-tag">${escapeHtml(n.tag)}</div>
@@ -140,7 +139,7 @@ export function showTitleOverlay(
                   </div>
                 </div>
               `;
-            }).join('')}
+  }).join('')}
           </div>
         </div>
       </div>
@@ -541,4 +540,169 @@ export function showClinicMoment(onContinue: () => void, onMenu: () => void): vo
   `;
   document.getElementById('btn-clinic-go')?.addEventListener('click', onContinue);
   document.getElementById('btn-clinic-menu')?.addEventListener('click', onMenu);
+}
+
+export function showCelebrationOverlay(onContinue: () => void): void {
+  currentHudMode = '';
+  activeCallKey = '';
+  const el = rootEl();
+  el.innerHTML = `
+    <div class="celebration-overlay">
+      <span class="brand-pill" style="background:#f4b41a; color:#23171c; margin-bottom:10px;">
+        3 / 3 STORIES EXPERIENCED
+      </span>
+      <h2 class="celebration-title">FINAL CUTSCENE UNLOCKED</h2>
+      <p class="celebration-sub">
+        The evening rush is slowing down. Take one last breather outside the dark store.
+      </p>
+      <button id="btn-celeb-go" class="pixel-btn" style="margin-top:8px;">
+        STEP OUTSIDE ▸
+      </button>
+    </div>
+  `;
+  document.getElementById('btn-celeb-go')?.addEventListener('click', onContinue);
+}
+
+export function showSmokeInteractiveHUD(
+  progress: number,
+  fHeld: boolean,
+  inFlame: boolean,
+): void {
+  const el = rootEl();
+  if (currentHudMode !== 'smoke') {
+    currentHudMode = 'smoke';
+    activeCallKey = '';
+    el.innerHTML = `
+      <div class="scene-tag">OUTSIDE DARK STORE · 7:12 PM</div>
+      <div class="smoke-hud">
+        <div class="smoke-meter-label" id="sm-label">MOVE CIGARETTE TO LIGHTER · HOLD [F]</div>
+        <div class="distance-track" style="height:12px;">
+          <div class="distance-fill" id="sm-fill" style="width:0%; background:linear-gradient(90deg, #f59e42, #ff5e2b);"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  const labelEl = document.getElementById('sm-label');
+  if (labelEl) {
+    if (progress >= 1) {
+      labelEl.textContent = 'LIT.';
+    } else if (fHeld && inFlame) {
+      labelEl.textContent = 'LIGHTING... KEEP HOLDING [F]';
+    } else if (inFlame) {
+      labelEl.textContent = 'HOLD [F] TO SPARK LIGHTER';
+    } else {
+      labelEl.textContent = 'MOVE CIGARETTE OVER LIGHTER · HOLD [F]';
+    }
+  }
+
+  const fillEl = document.getElementById('sm-fill');
+  if (fillEl) {
+    fillEl.style.width = `${Math.round(Math.min(1, Math.max(0, progress)) * 100)}%`;
+  }
+}
+
+export function showDevFinaleOverlay(
+  hasCameo: boolean,
+  onEnableNotifications: () => Promise<NotificationPermission | 'unsupported'>,
+  onContinue: () => void,
+  onMenu: () => void,
+): void {
+  currentHudMode = '';
+  activeCallKey = '';
+  const el = rootEl();
+  const initialPerm = 'Notification' in window ? Notification.permission : 'unsupported';
+
+  el.innerHTML = `
+    <div class="dev-finale-layer">
+      <div class="comic-bubble ${hasCameo ? 'tail-right' : ''}" style="left:${hasCameo ? '6%' : '14%'}; top:10%; max-width:56%;">
+        <span class="comic-speaker">DEVELOPER · THANKS FOR PLAYING</span>
+        Thank You for Playing! I'd love your thoughts and what you want too see in the future! Turn on notifications so you're pinged whenever I add new content.
+      </div>
+
+      <div class="dev-finale-footer">
+        <div class="dev-notif-box">
+          <button id="btn-notify" class="pixel-btn" style="background:#5c9ce6; color:#fff3d6;">
+            ${initialPerm === 'granted'
+      ? 'NOTIFICATIONS ON ✓'
+      : initialPerm === 'unsupported'
+        ? 'NOTIFICATIONS UNAVAILABLE'
+        : 'ALLOW NOTIFICATIONS 🔔'
+    }
+          </button>
+          <span id="notif-status" class="controls-hint">
+            ${initialPerm === 'granted'
+      ? 'You will be notified on new updates.'
+      : 'Click Allow in your browser prompt for update alerts.'
+    }
+          </span>
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <button id="btn-dev-menu" class="pixel-btn secondary">TITLE</button>
+          <button id="btn-dev-more" class="pixel-btn">KEEP RIDING ▸</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const notifyBtn = document.getElementById('btn-notify') as HTMLButtonElement | null;
+  const statusEl = document.getElementById('notif-status');
+  notifyBtn?.addEventListener('click', async () => {
+    const res = await onEnableNotifications();
+    if (res === 'granted') {
+      if (notifyBtn) notifyBtn.textContent = 'NOTIFICATIONS ON ✓';
+      if (statusEl) statusEl.textContent = 'Subscribed! Sent a test notification.';
+    } else if (res === 'denied') {
+      if (notifyBtn) notifyBtn.textContent = 'BLOCKED IN BROWSER';
+      if (statusEl) statusEl.textContent = 'Blocked — enable in browser site settings if you change your mind.';
+    } else if (res === 'unsupported') {
+      if (statusEl) statusEl.textContent = 'Browser notifications are not supported here.';
+    }
+  });
+
+  document.getElementById('btn-dev-more')?.addEventListener('click', onContinue);
+  document.getElementById('btn-dev-menu')?.addEventListener('click', onMenu);
+}
+
+const DEV911_ITEMS: { key: string; label: string }[] = [
+  { key: 'title', label: '/dev911/title — Title Phone' },
+  { key: 'chai', label: '/dev911/chai — Chai Tapri' },
+  { key: 'momo', label: '/dev911/momo — Momo Date' },
+  { key: 'metro', label: '/dev911/metro — Metro & Dog' },
+  { key: 'store', label: '/dev911/store — Dark Store' },
+  { key: 'road', label: '/dev911/road — Traffic Rider' },
+  { key: 'apartment', label: '/dev911/apartment — Apartment' },
+  { key: 'clinic', label: '/dev911/clinic — Clinic Moment' },
+  { key: 'celebration', label: '/dev911/celebration — Celebration' },
+  { key: 'smoke', label: '/dev911/smoke — Smoke Break' },
+  { key: 'finale', label: '/dev911/finale — Dev Cameo' },
+];
+
+export function showDev911Menu(onPick: (routeKey: string) => void): void {
+  currentHudMode = '';
+  activeCallKey = '';
+  const el = rootEl();
+  el.innerHTML = `
+    <div class="modal-backdrop">
+      <div class="scorecard" style="width:min(86%, 620px); max-height:90%; overflow:auto;">
+        <span class="brand-pill" style="margin:0;">DEV911 · SCENE JUMP</span>
+        <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:8px;">
+          ${DEV911_ITEMS.map(
+            (item) =>
+              `<button class="pixel-btn secondary dev911-btn" data-key="${item.key}" style="padding:8px 10px; font-size:9px; text-align:left;">${escapeHtml(item.label)}</button>`,
+          ).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+  el.querySelectorAll<HTMLButtonElement>('.dev911-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.key;
+      if (k) {
+        clearOverlay();
+        onPick(k);
+      }
+    });
+  });
 }

@@ -6,6 +6,7 @@ import {
   getCurrentMission,
   recordDeliveryResult,
   resetMissionRun,
+  shouldTriggerFinaleCelebration,
   unlockNeighbor,
 } from '../state/gameState';
 import type { MissionDef } from '../types';
@@ -142,8 +143,12 @@ export class ApartmentScene extends Phaser.Scene {
         tipEarned,
         () => {
           advanceMission();
-          resetMissionRun(getCurrentMission());
           clearOverlay();
+          if (shouldTriggerFinaleCelebration()) {
+            this.scene.start('CelebrationScene');
+            return;
+          }
+          resetMissionRun(getCurrentMission());
           this.scene.start('CutsceneScene');
         },
         () => {

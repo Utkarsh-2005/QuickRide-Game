@@ -258,12 +258,15 @@ def main() -> None:
 
     # 1. Full scenes (native 480x270 golden-hour mid-pixel resolution)
     scene_defs = [
-        ("chai_tapri_cutscene.jpg", "chai_tapri.png", (480, 270)),
+        ("chai_tapri_cutscene.png", "chai_tapri.png", (480, 270)),
         ("dark_store_interior.jpg", "dark_store.png", (480, 270)),
         ("apartment_corridor.png", "apartment_corridor.png", (480, 270)),
         ("cutscene_momo_date.png", "momo_date.png", (480, 270)),
         ("cutscene_metro_dog.png", "metro_dog.png", (480, 270)),
         ("cutscene_clinic_twilight.png", "clinic_twilight.png", (480, 270)),
+        ("smoke_closeup_bg.png", "smoke_closeup_bg.png", (480, 270)),
+        ("smoke_friends_bg.png", "smoke_friends_bg.png", (480, 270)),
+        ("dev_creator_cameo.png", "dev_creator_cameo.png", (480, 270)),
     ]
     for raw_name, out_name, size in scene_defs:
         info = save_scene(raw_name, out_name, size)
@@ -308,7 +311,7 @@ def main() -> None:
     # 3. Sprite sheets (chroma-keyed & split into individual transparent PNGs)
     sheet_defs = [
         (
-            "rider_sprites_sheet.jpg",
+            "rider_sprites_sheet.png",
             [
                 ("rider_down", 38),
                 ("rider_up", 38),
@@ -332,6 +335,13 @@ def main() -> None:
                 ("traffic_bus", 78),
             ],
         ),
+        (
+            "smoke_props_sheet.png",
+            [
+                ("smoke_hand_cig", 118),
+                ("smoke_lighter", 132),
+            ],
+        ),
     ]
     for raw_name, entries in sheet_defs:
         for info in process_sheet(raw_name, entries):
@@ -340,6 +350,10 @@ def main() -> None:
     manifest_path = OUT_DIR / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(f"[done] Wrote {manifest_path}")
+
+    # Always keep soft-focus title backdrops synced in manifest.json
+    import make_title_art
+    make_title_art.main()
 
 
 if __name__ == "__main__":

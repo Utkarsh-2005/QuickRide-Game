@@ -5,6 +5,7 @@ import {
   getConversationsForCutscene,
   getCurrentMission,
   getCutsceneForMission,
+  recordMainCutsceneSeen,
   unlockNeighbor,
 } from '../state/gameState';
 import type { CutsceneDef, DialogueLine } from '../types';
@@ -59,6 +60,7 @@ export class CutsceneScene extends Phaser.Scene {
   create(): void {
     const mission = getCurrentMission();
     this.cutscene = getCutsceneForMission(mission);
+    recordMainCutsceneSeen(this.cutscene.id);
     if (this.cutscene.id === 'momo_date') unlockNeighbor('meera');
     if (this.cutscene.id === 'metro_dog') unlockNeighbor('biscuit');
     const pool = getConversationsForCutscene(this.cutscene.id);

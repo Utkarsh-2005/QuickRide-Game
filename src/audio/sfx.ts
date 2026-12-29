@@ -4,6 +4,9 @@
  */
 class SoundEngine {
   private ctx: AudioContext | null = null;
+  private burnSource: AudioBufferSourceNode | null = null;
+  private burnGain: GainNode | null = null;
+  private burnFilter: BiquadFilterNode | null = null;
   public muted = false;
 
   private ensure(): AudioContext | null {
@@ -102,6 +105,114 @@ class SoundEngine {
     // Distant, muffled missed-call tone
     this.tone(392.0, 0.16, 'sine', 0.014, 388.0, 1.25);
     this.tone(349.23, 0.24, 'sine', 0.012, 345.0, 1.48);
+  }
+
+  public playLighterSpark(): void {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    // Soft, muted flint click
+    const len = Math.floor(ctx.sampleRate * 0.03);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.3));
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 1400;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.025;
+    src.connect(bp);
+    bp.connect(gain);
+    gain.connect(ctx.destination);
+    src.start();
+  }
+
+  public updateLighterBurn(active: boolean, burningPaper: boolean): void {
+    if (!active || this.muted) {
+      this.stopLighterBurn();
+      return;
+    }
+    const ctx = this.ensure();
+    if (!ctx) return;
+
+    if (!this.burnSource) {
+      // Pure stochastic fire/ember noise (zero synthetic oscillators):
+      // soft low flame air + organic decaying micro-crackles of burning paper/tobacco
+      const len = Math.floor(ctx.sampleRate * 2.0);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let brown = 0;
+      let crackleEnv = 0;
+      let crackleSign = 1;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        // Soft natural flame air movement
+        brown = (brown + 0.025 * w) / 1.025;
+        // Organic irregular paper/tobacco micro-crackles (exponentially decaying impulses)
+        if (Math.random() < 0.0022) {
+          crackleEnv = 0.35 + Math.random() * 0.55;
+          crackleSign = Math.random() < 0.5 ? 1 : -1;
+        }
+        crackleEnv *= 0.965;
+        const sizzle = w * crackleEnv * 0.32 * crackleSign;
+        data[i] = brown * 1.1 + sizzle;
+      }
+
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1100;
+      filter.Q.value = 0.55;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.015, ctx.currentTime + 0.08);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start();
+
+      this.burnSource = src;
+      this.burnFilter = filter;
+      this.burnGain = gain;
+    }
+
+    if (this.burnFilter && this.burnGain) {
+      const targetFreq = burningPaper ? 1850 : 950;
+      const targetGain = burningPaper ? 0.028 : 0.014;
+      this.burnFilter.frequency.setTargetAtTime(targetFreq, ctx.currentTime, 0.06);
+      this.burnGain.gain.setTargetAtTime(targetGain, ctx.currentTime, 0.06);
+    }
+  }
+
+  public stopLighterBurn(): void {
+    if (this.burnSource) {
+      try {
+        this.burnSource.stop();
+        this.burnSource.disconnect();
+      } catch {
+        // ignore if already stopped
+      }
+      this.burnSource = null;
+    }
+    this.burnFilter = null;
+    this.burnGain = null;
+  }
+
+  public playCelebration(): void {
+    // Warm golden-hour unlock fanfare
+    this.tone(392.0, 0.14, 'triangle', 0.07, 392.0, 0);
+    this.tone(493.88, 0.14, 'triangle', 0.07, 493.88, 0.11);
+    this.tone(587.33, 0.14, 'triangle', 0.075, 587.33, 0.22);
+    this.tone(783.99, 0.42, 'triangle', 0.09, 783.99, 0.34);
+    this.tone(987.77, 0.46, 'sine', 0.06, 987.77, 0.42);
   }
 
   public playSuccess(): void {

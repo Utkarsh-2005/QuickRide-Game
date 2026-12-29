@@ -844,6 +844,89 @@ body,
   text-shadow: 2px 2px 0 var(--ink);
 }
 
+/* ---------- Celebration Unlock ---------- */
+.celebration-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6%;
+  pointer-events: auto;
+  background: radial-gradient(circle, rgba(244, 180, 26, 0.2) 0%, rgba(22, 12, 24, 0.68) 70%);
+  animation: bubblePop 280ms ease-out;
+}
+
+.celebration-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(16px, 2.5vw, 30px);
+  color: var(--cream);
+  text-shadow: 4px 4px 0 var(--ink);
+  margin-bottom: 10px;
+}
+
+.celebration-sub {
+  font-size: clamp(16px, 1.9vw, 22px);
+  color: #fbd38d;
+  text-shadow: 2px 2px 0 var(--ink);
+  max-width: 44ch;
+  margin-bottom: 12px;
+}
+
+/* ---------- Smoke Interactive HUD ---------- */
+.smoke-hud {
+  position: absolute;
+  bottom: 4%;
+  right: 3%;
+  width: min(44%, 340px);
+  background: rgba(24, 16, 24, 0.88);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 rgba(16, 10, 18, 0.85);
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.smoke-meter-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(7px, 0.78vw, 9px);
+  color: #fbd38d;
+}
+
+/* ---------- Developer Cameo Finale ---------- */
+.dev-finale-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 3.5% 4%;
+  background: linear-gradient(
+    to top,
+    rgba(16, 12, 22, 0.86) 0%,
+    rgba(16, 12, 22, 0.25) 38%,
+    rgba(16, 12, 22, 0) 70%
+  );
+}
+
+.dev-finale-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.dev-notif-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
 /* ---------- Ending / Scorecard ---------- */
 .modal-backdrop {
   position: absolute;
