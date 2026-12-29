@@ -73,6 +73,9 @@ interface PersistedStats {
   totalTips: number;
   bestStreak: number;
   unlockedIds: string[];
+  cutsceneQueue: string[];
+  visitedDialogues: Record<string, number[]>;
+  lastCutsceneId: string;
 }
 
 function loadStats(): PersistedStats {
@@ -85,12 +88,26 @@ function loadStats(): PersistedStats {
         totalTips: parsed.totalTips ?? 0,
         bestStreak: parsed.bestStreak ?? 0,
         unlockedIds: Array.isArray(parsed.unlockedIds) ? parsed.unlockedIds : ['biscuit'],
+        cutsceneQueue: Array.isArray(parsed.cutsceneQueue) ? parsed.cutsceneQueue : [],
+        visitedDialogues:
+          parsed.visitedDialogues && typeof parsed.visitedDialogues === 'object'
+            ? parsed.visitedDialogues
+            : {},
+        lastCutsceneId: parsed.lastCutsceneId ?? '',
       };
     }
   } catch {
     // ignore storage errors
   }
-  return { deliveriesDone: 0, totalTips: 0, bestStreak: 0, unlockedIds: ['biscuit'] };
+  return {
+    deliveriesDone: 0,
+    totalTips: 0,
+    bestStreak: 0,
+    unlockedIds: ['biscuit'],
+    cutsceneQueue: [],
+    visitedDialogues: {},
+    lastCutsceneId: '',
+  };
 }
 
 export function saveStats(): void {
@@ -100,6 +117,9 @@ export function saveStats(): void {
       totalTips: gameState.totalTips,
       bestStreak: gameState.bestStreak,
       unlockedIds: gameState.unlockedNeighbors,
+      cutsceneQueue: gameState.cutsceneQueue,
+      visitedDialogues: gameState.visitedDialogues,
+      lastCutsceneId: gameState.lastCutsceneId,
     };
     window.localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(payload));
   } catch {
@@ -111,6 +131,9 @@ export interface SessionState {
   missionIndex: number;
   activeCutsceneId: string;
   activeDialogueIndex: number;
+  cutsceneQueue: string[];
+  visitedDialogues: Record<string, number[]>;
+  lastCutsceneId: string;
   activeOrderItems: OrderItem[];
   timeRemaining: number;
   collectedItemIds: string[];
@@ -157,6 +180,9 @@ export const gameState: SessionState = {
   missionIndex: 0,
   activeCutsceneId: CUTSCENES[0].id,
   activeDialogueIndex: 0,
+  cutsceneQueue: initial.cutsceneQueue,
+  visitedDialogues: initial.visitedDialogues,
+  lastCutsceneId: initial.lastCutsceneId,
   activeOrderItems: MISSIONS[0].orderItems,
   timeRemaining: 75,
   collectedItemIds: [],
@@ -214,14 +240,76 @@ export function getConversationsForCutscene(cutsceneId: string): DialogueLine[][
   return fallback?.dialogueSets ?? [];
 }
 
-export function resetMissionRun(mission: MissionDef): void {
-  const prevCutIdx = CUTSCENES.findIndex((c) => c.id === gameState.activeCutsceneId);
-  const nextCutIdx = pickRandomIndex(CUTSCENES.length, prevCutIdx);
-  const nextCutscene = CUTSCENES[nextCutIdx];
-  gameState.activeCutsceneId = nextCutscene.id;
+function shuffleArray<T>(arr: T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
-  const convos = getConversationsForCutscene(nextCutscene.id);
-  gameState.activeDialogueIndex = convos.length > 0 ? Math.floor(Math.random() * convos.length) : 0;
+function getUnvisitedDialogueIndices(cutsceneId: string): number[] {
+  const convos = getConversationsForCutscene(cutsceneId);
+  const visited = new Set(gameState.visitedDialogues[cutsceneId] ?? []);
+  const unvisited: number[] = [];
+  for (let i = 0; i < convos.length; i++) {
+    if (!visited.has(i)) unvisited.push(i);
+  }
+  return unvisited;
+}
+
+function drawNextCutsceneAndDialogue(): { cutsceneId: string; dialogueIndex: number } {
+  // Keep only queued cutscenes that still have unvisited dialogues
+  gameState.cutsceneQueue = gameState.cutsceneQueue.filter(
+    (id) => getUnvisitedDialogueIndices(id).length > 0,
+  );
+
+  // If the current round's queue is empty, build a fresh shuffled round of remaining cutscenes
+  if (gameState.cutsceneQueue.length === 0) {
+    let available = CUTSCENES.map((c) => c.id).filter(
+      (id) => getUnvisitedDialogueIndices(id).length > 0,
+    );
+
+    // Every dialogue in every cutscene has been visited -> reset to a blank slate!
+    if (available.length === 0) {
+      gameState.visitedDialogues = {};
+      available = CUTSCENES.map((c) => c.id);
+    }
+
+    const shuffled = shuffleArray(available);
+    // Avoid repeating the exact last cutscene right across a round boundary
+    if (shuffled.length > 1 && shuffled[0] === gameState.lastCutsceneId) {
+      const swapIdx = 1 + Math.floor(Math.random() * (shuffled.length - 1));
+      [shuffled[0], shuffled[swapIdx]] = [shuffled[swapIdx], shuffled[0]];
+    }
+    gameState.cutsceneQueue = shuffled;
+  }
+
+  const cutsceneId = gameState.cutsceneQueue.shift() ?? CUTSCENES[0].id;
+  gameState.lastCutsceneId = cutsceneId;
+
+  const unvisited = getUnvisitedDialogueIndices(cutsceneId);
+  const dialogueIndex =
+    unvisited.length > 0
+      ? unvisited[Math.floor(Math.random() * unvisited.length)]
+      : 0;
+
+  if (!gameState.visitedDialogues[cutsceneId]) {
+    gameState.visitedDialogues[cutsceneId] = [];
+  }
+  if (!gameState.visitedDialogues[cutsceneId].includes(dialogueIndex)) {
+    gameState.visitedDialogues[cutsceneId].push(dialogueIndex);
+  }
+
+  saveStats();
+  return { cutsceneId, dialogueIndex };
+}
+
+export function resetMissionRun(mission: MissionDef): void {
+  const { cutsceneId, dialogueIndex } = drawNextCutsceneAndDialogue();
+  gameState.activeCutsceneId = cutsceneId;
+  gameState.activeDialogueIndex = dialogueIndex;
 
   gameState.activeOrderItems = pickSensibleOrderItems(mission);
   gameState.timeRemaining = mission.timeLimitSec;
